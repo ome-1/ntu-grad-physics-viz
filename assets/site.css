@@ -9,6 +9,8 @@
   --line: #d2d8e0;
   --accent: #cf4a10;
   --notebook: #2c64b0;
+  --danger: #bf2626;
+  --on-accent: #ffffff;
   --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -23,6 +25,8 @@
     --line: #2b3643;
     --accent: #ff8b4f;
     --notebook: #79a9f2;
+    --danger: #ff8c8c;
+    --on-accent: #1b0d05;
     color-scheme: dark;
   }
 }
@@ -35,6 +39,8 @@
   --line: #2b3643;
   --accent: #ff8b4f;
   --notebook: #79a9f2;
+  --danger: #ff8c8c;
+  --on-accent: #1b0d05;
   color-scheme: dark;
 }
 
@@ -149,6 +155,57 @@ details.node details.node > .node-body { padding: 0 0 8px 20px; }
 .empty { color: var(--muted); font-size: 0.9rem; margin: 8px 0; }
 
 .foot { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 18px; margin: 0; }
+
+/* Password gate */
+.gate {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+}
+.gate label { font-weight: 500; }
+.gate-row { display: flex; gap: 8px; }
+.gate input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.gate input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.gate-btn {
+  font: inherit;
+  font-weight: 500;
+  padding: 7px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.gate-btn:disabled { opacity: 0.6; cursor: progress; }
+.gate-msg { margin: 0; min-height: 1.5em; font-size: 0.88rem; color: var(--muted); }
+.gate-msg.error { color: var(--danger); }
+.lock {
+  justify-self: start;
+  margin-top: 14px;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lock:hover { color: var(--accent); }
 
 @media (max-width: 560px) {
   .problem { grid-template-columns: 1fr; }

@@ -52,6 +52,18 @@
 4. 在 `assets/catalog.js` 加上這一題。第一次出現的學年度或科目，也要加一個節點，並把任一個現有的目錄頁 `index.html` 複製到新資料夾，改掉其中的 `data-root`、`data-path` 和 `<title>`。
 5. Commit 並 push，GitHub Pages 約一分鐘後更新。
 
+## 密碼
+
+首頁和各層目錄頁要先輸入密碼才會顯示題目連結。設定或更改密碼：
+
+```bash
+python3 tools/set_password.py
+```
+
+repo 裡只存密碼的雜湊值（`assets/gate.js`），不存密碼本身。這只是初步阻擋：題目頁沒有上鎖，知道網址就能直接開啟；repo 公開時，所有檔案在 GitHub 上也都看得到。
+
+在某台裝置輸入正確密碼後，該裝置會記住解鎖狀態；按目錄最下方的「在這台裝置上鎖」可以清除。新增目錄頁時，記得保留 `gate.js` 那一行 `<script>`。
+
 ## Notebook 環境
 
 ```bash
