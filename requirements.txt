@@ -1,0 +1,7 @@
+# 撰寫與轉換 notebook 用的套件（網站本身不需要）
+numpy
+matplotlib
+ipykernel
+nbformat
+nbclient
+nbconvert

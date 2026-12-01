@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>方形軌道的相對論計數</title>
+<meta name="description" content="台大近代物理 108 學年度第 1 題：方形軌道上 4N₀ 顆粒子在移動系 S′ 中各邊的計數，附詳解、可調速度的模擬與時空圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    options: { enableMenu: false }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<style>
+  /* Layout: one centered column. Answer cards → live simulation (controls, twin frame canvases, count table) → spacetime diagrams → worked solution. */
+  :root {
+    --bg: #f1f3f6;
+    --surface: #ffffff;
+    --surface-2: #e8ecf1;
+    --ink: #141c26;
+    --muted: #566377;
+    --line: #d2d8e0;
+    --track: #8994a4;
+    --accent: #cf4a10;
+    --accent-soft: #fbe7dd;
+    --on-accent: #ffffff;
+    --ab: #0b8678;
+    --bc: #a97800;
+    --cd: #c0245a;
+    --da: #5a3bc0;
+    --ok: #237a36;
+    --ok-bg: #e1f2e4;
+    --no: #bf2626;
+    --no-bg: #fbe4e4;
+    --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e131a;
+      --surface: #151c25;
+      --surface-2: #1c2531;
+      --ink: #e4e9ef;
+      --muted: #97a4b5;
+      --line: #2b3643;
+      --track: #6d7b8c;
+      --accent: #ff8b4f;
+      --accent-soft: #3a2316;
+      --on-accent: #1b0d05;
+      --ab: #36c8b3;
+      --bc: #ecbf4c;
+      --cd: #f2679b;
+      --da: #9c82fb;
+      --ok: #72d688;
+      --ok-bg: #16301d;
+      --no: #ff8c8c;
+      --no-bg: #3a1a1c;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e131a;
+    --surface: #151c25;
+    --surface-2: #1c2531;
+    --ink: #e4e9ef;
+    --muted: #97a4b5;
+    --line: #2b3643;
+    --track: #6d7b8c;
+    --accent: #ff8b4f;
+    --accent-soft: #3a2316;
+    --on-accent: #1b0d05;
+    --ab: #36c8b3;
+    --bc: #ecbf4c;
+    --cd: #f2679b;
+    --da: #9c82fb;
+    --ok: #72d688;
+    --ok-bg: #16301d;
+    --no: #ff8c8c;
+    --no-bg: #3a1a1c;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 44px 72px;
+    display: grid;
+    gap: 56px;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.3; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.8rem); }
+  h2 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.7rem); }
+  h3 { font-size: 1.12rem; }
+  p { margin: 0; }
+  i.v { font-family: "Times New Roman", "STIX Two Text", serif; font-style: italic; }
+
+  .hero { display: grid; gap: 14px; }
+  .crumbs { font-size: 0.88rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 8px; }
+  .crumbs a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .crumbs a:hover { color: var(--accent); border-color: var(--accent); }
+  .crumbs .sep { opacity: 0.6; }
+  .colophon a { color: var(--ink); }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em; color: var(--accent); font-weight: 500; }
+  .lede { color: var(--muted); max-width: 64ch; font-size: 1.04rem; }
+
+  section { display: grid; gap: 18px; min-width: 0; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+  .sec-head .note { color: var(--muted); font-size: 0.88rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .intro { max-width: 70ch; color: var(--muted); }
+
+  /* Answer cards */
+  .answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 980px) { .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .answers { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 10px;
+    min-width: 0;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tag { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+  .pill { font-size: 0.82rem; font-weight: 700; padding: 1px 11px; border-radius: 999px; letter-spacing: 0.06em; }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); }
+  .pill.no { color: var(--no); background: var(--no-bg); }
+  .stmt { font-size: 1.05rem; min-height: 3em; display: flex; align-items: center; overflow-x: auto; }
+  .why { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+  .live { font-family: var(--font-mono); font-size: 0.8rem; border-top: 1px dashed var(--line); padding-top: 8px; font-variant-numeric: tabular-nums; }
+  .live i { font-family: "Times New Roman", serif; font-size: 1.05em; }
+
+  /* Simulation */
+  .sim {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+  }
+  @media (max-width: 560px) { .sim { padding: 14px; } }
+  .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; align-items: start; }
+  @media (max-width: 760px) { .controls { grid-template-columns: 1fr; } }
+  .ctrl { display: grid; gap: 6px; min-width: 0; }
+  .ctrl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .ctrl label { font-weight: 500; font-size: 0.93rem; }
+  .ctrl output { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .presets span { font-size: 0.8rem; color: var(--muted); }
+  .chip-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 1px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .chip-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .transport { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 5px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); min-width: 5.5em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .clocks { margin-left: auto; display: flex; gap: 6px 18px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 720px) { .frames { grid-template-columns: 1fr; } }
+  .frame { display: grid; gap: 8px; min-width: 0; align-content: start; }
+  .frame-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+  .frame-head h3 { font-size: 1.05rem; }
+  .frame-head .t { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .cap { font-size: 0.86rem; color: var(--muted); line-height: 1.6; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.86rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.ab { background: var(--ab); }
+  .dot.bc { background: var(--bc); }
+  .dot.cd { background: var(--cd); }
+  .dot.da { background: var(--da); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead th { font-weight: 500; color: var(--muted); background: var(--surface-2); font-size: 0.8rem; }
+  thead th i, tbody th i { font-family: "Times New Roman", serif; font-size: 1.08em; }
+  tbody th { text-align: left; font-family: var(--font-mono); font-weight: 600; }
+  tbody th .dot { margin-right: 8px; vertical-align: 0; }
+  td { font-family: var(--font-mono); }
+  td.hl { color: var(--accent); font-weight: 600; }
+  tr.sum th, tr.sum td { border-bottom: 0; font-weight: 600; background: var(--surface-2); }
+  .foot { font-size: 0.84rem; color: var(--muted); }
+
+  /* Spacetime */
+  .st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; max-width: 960px; }
+  @media (max-width: 720px) { .st { grid-template-columns: 1fr; } }
+
+  /* Solution */
+  .solution { display: grid; gap: 30px; max-width: 780px; }
+  .part { display: grid; gap: 10px; min-width: 0; }
+  .part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .solution p, .solution li { max-width: 70ch; }
+  .solution ul { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
+  .math { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .boxed {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 10px;
+  }
+  mjx-container[display="true"] { margin: 0.5em 0 !important; }
+  .colophon { font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <nav class="crumbs" aria-label="導覽路徑">
+      <a href="../../../index.html">首頁</a><span class="sep" aria-hidden="true">/</span>
+      <a href="../../index.html">近代物理</a><span class="sep" aria-hidden="true">/</span>
+      <a href="../index.html">108 學年度</a><span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">第 1 題</span>
+    </nav>
+    <div class="eyebrow">狹義相對論 · 長度收縮與同時性的相對性</div>
+    <h1>方形軌道上的 4N<sub>0</sub> 顆粒子</h1>
+    <p class="lede">邊長 \(L_0\) 的方形軌道 ABCD 靜置於實驗室，\(4N_0\) 顆粒子以等速 \(v\) 均勻繞行；S′ 系以速度 \(v\) 沿 \(+x\) 方向運動。先看四個敘述的判斷，再用可調速度的模擬實際數出 S′ 中每一邊的粒子數。</p>
+  </header>
+
+  <section aria-labelledby="ans-h">
+    <div class="sec-head">
+      <h2 id="ans-h">答案一覽</h2>
+      <span class="note" id="ansNote">數值依模擬目前的 β = 0.60、N₀ = 25</span>
+    </div>
+    <div class="answers">
+      <article class="card">
+        <div class="card-top"><span class="tag">(a)</span><span class="pill ok">正確</span></div>
+        <div class="stmt">\(L'_{AB} < L_0\)</div>
+        <p class="why">AB 平行於 S′ 的運動方向，軌道靜止長度為 \(L_0\)，所以 \(L'_{AB} = L_0/\gamma\)。</p>
+        <div class="live" id="liveA"></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="tag">(b)</span><span class="pill no">錯誤</span></div>
+        <div class="stmt">\(\dfrac{L'_{AB}}{N'_{AB}} < \dfrac{L_0}{N_0}\)</div>
+        <p class="why">AB 上的粒子與 S′ 同速，在 S′ 中靜止，間距是固有間距 \(\gamma L_0/N_0\)，反而比 \(L_0/N_0\) 大。</p>
+        <div class="live" id="liveB"></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="tag">(c)</span><span class="pill ok">正確</span></div>
+        <div class="stmt">\(N'_{BC} = N_0\)</div>
+        <p class="why">BC 上各點的 \(x\) 相同，S′ 的同一時刻就是實驗室的同一時刻，數到的是同一組粒子。</p>
+        <div class="live" id="liveC"></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="tag">(d)</span><span class="pill ok">正確</span></div>
+        <div class="stmt">\(N'_{CD} = \left(1+\dfrac{v^2}{c^2}\right)N_0\)</div>
+        <p class="why">CD 上的粒子在 S′ 中速率為 \(2v/(1+\beta^2)\)，間距收縮為 \(L_0/[\gamma(1+\beta^2)N_0]\)。</p>
+        <div class="live" id="liveD"></div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="sim-h">
+    <div class="sec-head">
+      <h2 id="sim-h">模擬：同一組粒子，兩種「同時」</h2>
+    </div>
+    <p class="intro">左圖是實驗室在時刻 \(t\) 的快照，右圖是 S′ 在時刻 \(t' = \gamma t\) 的快照。這樣取時，兩個同時面在 \(x=0\) 相交，所以 BC 邊上的粒子在兩張圖中位置完全相同。右圖的點狀格線固定在 S′ 中；AB 邊的粒子跟著格線一起走，表示它們在 S′ 中靜止。</p>
+
+    <div class="sim">
+      <div class="controls">
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="beta">粒子速度 v/c</label><output id="betaOut" for="beta">β = 0.60 · γ = 1.250</output></div>
+          <input type="range" id="beta" min="0" max="0.95" step="0.01" value="0.6">
+          <div class="presets" id="presets">
+            <span>快速設定</span>
+            <button type="button" class="chip-btn" data-beta="0.3">0.3</button>
+            <button type="button" class="chip-btn" data-beta="0.6">0.6</button>
+            <button type="button" class="chip-btn" data-beta="0.8">0.8</button>
+            <button type="button" class="chip-btn" data-beta="0.9">0.9</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="n0">每邊粒子數 N₀</label><output id="n0Out" for="n0">25</output></div>
+          <input type="range" id="n0" min="4" max="60" step="1" value="25">
+          <div class="presets"><span>N₀ 越大，瞬時計數越接近理論值</span></div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rate">播放速率</label><output id="rateOut" for="rate">0.35 L₀/c 每秒</output></div>
+          <input type="range" id="rate" min="0.05" max="1.5" step="0.05" value="0.35">
+          <div class="presets"><span>只改變動畫快慢，不影響物理</span></div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button type="button" class="btn primary" id="play" aria-pressed="true">暫停</button>
+        <button type="button" class="btn" id="reset">時間歸零</button>
+        <div class="clocks"><span id="tLab">t = 0.00 L₀/c</span><span id="tPrime">t′ = 0.00 L₀/c</span></div>
+      </div>
+
+      <div class="frames">
+        <div class="frame">
+          <div class="frame-head"><h3>實驗室系 S</h3><span class="t">軌道靜止</span></div>
+          <canvas id="cvLab" role="img" aria-label="實驗室系中方形軌道與粒子的即時快照"></canvas>
+          <p class="cap">粒子沿 B→A→D→C→B 以速率 \(v\) 繞行，每邊恰好 \(N_0\) 顆。</p>
+        </div>
+        <div class="frame">
+          <div class="frame-head"><h3>移動系 S′</h3><span class="t">軌道以 v 向 −x′ 移動</span></div>
+          <canvas id="cvPrime" role="img" aria-label="S′ 系中方形軌道與粒子的即時快照"></canvas>
+          <p class="cap">畫面跟著軌道移動。軌道沿 \(x'\) 收縮為 \(L_0/\gamma\)，虛線方框是未收縮的 \(L_0\)。</p>
+        </div>
+      </div>
+
+      <div class="legend" aria-label="顏色圖例">
+        <span><i class="dot ab"></i>AB：與 S′ 同向 (+x)</span>
+        <span><i class="dot da"></i>DA：+y</span>
+        <span><i class="dot cd"></i>CD：與 S′ 反向 (−x)</span>
+        <span><i class="dot bc"></i>BC：−y</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" style="text-align:left">邊</th>
+              <th scope="col">實驗室 <i>N</i></th>
+              <th scope="col">S′ 瞬時 <i>N</i>′</th>
+              <th scope="col">S′ 時間平均</th>
+              <th scope="col">理論 <i>N</i>′</th>
+              <th scope="col">S′ 中粒子速度（單位 <i>c</i>）</th>
+              <th scope="col"><i>L</i>′（單位 <i>L</i>₀）</th>
+              <th scope="col"><i>L</i>′/<i>N</i>′（單位 <i>L</i>₀/<i>N</i>₀）</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr data-side="AB"><th scope="row"><i class="dot ab"></i>AB</th><td data-k="lab"></td><td data-k="inst" class="hl"></td><td data-k="avg"></td><td data-k="th"></td><td data-k="vel"></td><td data-k="len"></td><td data-k="sp"></td></tr>
+            <tr data-side="BC"><th scope="row"><i class="dot bc"></i>BC</th><td data-k="lab"></td><td data-k="inst" class="hl"></td><td data-k="avg"></td><td data-k="th"></td><td data-k="vel"></td><td data-k="len"></td><td data-k="sp"></td></tr>
+            <tr data-side="CD"><th scope="row"><i class="dot cd"></i>CD</th><td data-k="lab"></td><td data-k="inst" class="hl"></td><td data-k="avg"></td><td data-k="th"></td><td data-k="vel"></td><td data-k="len"></td><td data-k="sp"></td></tr>
+            <tr data-side="DA"><th scope="row"><i class="dot da"></i>DA</th><td data-k="lab"></td><td data-k="inst" class="hl"></td><td data-k="avg"></td><td data-k="th"></td><td data-k="vel"></td><td data-k="len"></td><td data-k="sp"></td></tr>
+            <tr class="sum" data-side="SUM"><th scope="row">合計</th><td data-k="lab"></td><td data-k="inst" class="hl"></td><td data-k="avg"></td><td data-k="th"></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="foot">\(N_0\) 有限時，瞬時計數會在理論值附近跳動 ±1；時間平均會收斂到理論值。合計永遠是 \(4N_0\)。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="st-h">
+    <div class="sec-head"><h2 id="st-h">時空圖：數目為什麼會變</h2></div>
+    <p class="intro">把 AB 與 CD 兩條邊各畫成 \(x\)–\(ct\) 圖，兩軸同比例。彩色細線是粒子的世界線，灰色虛線是實驗室的同時面 \(t=\) 常數，橘色斜線是 S′ 的同時面 \(t'=\) 常數，斜率為 \(v/c\)。斜線在 \(0\le x\le L_0\) 範圍內穿過幾條世界線，就是 S′ 量到的粒子數。</p>
+    <div class="st">
+      <div class="frame">
+        <div class="frame-head"><h3>AB 邊（y = 0）</h3><span class="t">世界線斜向 +x</span></div>
+        <canvas id="cvAB" role="img" aria-label="AB 邊的時空圖"></canvas>
+        <p class="cap">世界線和斜線往同一側傾斜，斜線一路追著粒子走，交點變稀：\(N'_{AB} = N_0/\gamma^2\)。</p>
+      </div>
+      <div class="frame">
+        <div class="frame-head"><h3>CD 邊（y = L<sub>0</sub>）</h3><span class="t">世界線斜向 −x</span></div>
+        <canvas id="cvCD" role="img" aria-label="CD 邊的時空圖"></canvas>
+        <p class="cap">世界線往反方向傾斜，斜線迎面切過，交點變密：\(N'_{CD} = (1+\beta^2)N_0\)。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sol-h">
+    <div class="sec-head"><h2 id="sol-h">詳解</h2></div>
+    <div class="solution">
+
+      <div class="part">
+        <h3>設定</h3>
+        <p>取 B 為原點，\(\overline{BA}\) 沿 \(+x\)、\(\overline{BC}\) 沿 \(+y\)（與題圖的座標軸一致）。依題圖箭頭，粒子沿 B→A→D→C→B 繞行，所以在實驗室中：</p>
+        <ul>
+          <li>AB 上：速度 \(+v\,\hat x\)，與 S′ 相同</li>
+          <li>DA 上：速度 \(+v\,\hat y\)</li>
+          <li>CD 上：速度 \(-v\,\hat x\)，與 S′ 相反</li>
+          <li>CB 上：速度 \(-v\,\hat y\)</li>
+        </ul>
+        <p>每邊 \(N_0\) 顆，實驗室中相鄰粒子間距 \(d = L_0/N_0\)。以下記 \(\beta = v/c\)。</p>
+      </div>
+
+      <div class="part boxed">
+        <h3>關鍵：「一段軌道上有幾顆」要在同一時刻數</h3>
+        <p>S′ 的同一時刻 \(t'\)，在實驗室中對應
+        </p>
+        <div class="math">\[ t = \frac{t'}{\gamma} + \frac{v}{c^2}\,x , \]</div>
+        <p>位置 \(x\) 越大，對應的實驗室時刻越晚。各邊的粒子數之所以不同，原因就是同時性的相對性；粒子本身沒有增減。</p>
+      </div>
+
+      <div class="part">
+        <div class="part-head"><h3>(a) \(L'_{AB} < L_0\)</h3><span class="pill ok">正確</span></div>
+        <p>軌道在實驗室靜止，\(\overline{AB}\) 的固有長度為 \(L_0\)。\(\overline{AB}\) 平行於相對運動方向，S′ 量到收縮後的長度：</p>
+        <div class="math">\[ L'_{AB} = \frac{L_0}{\gamma} = L_0\sqrt{1-\frac{v^2}{c^2}} < L_0 . \]</div>
+      </div>
+
+      <div class="part">
+        <div class="part-head"><h3>(b) \(L'_{AB}/N'_{AB} < L_0/N_0\)</h3><span class="pill no">錯誤</span></div>
+        <p>AB 上的粒子速度為 \(+v\)，與 S′ 相同，因此在 S′ 中靜止，S′ 量到的間距就是它們的固有間距。實驗室裡看到的 \(d = L_0/N_0\) 是運動中收縮後的間距，所以固有間距為 \(\gamma d\)：</p>
+        <div class="math">\[ \frac{L'_{AB}}{N'_{AB}} = \gamma\,\frac{L_0}{N_0} > \frac{L_0}{N_0} . \]</div>
+        <p>用勞侖茲變換驗證：AB 上第 \(j\) 顆粒子為 \(x = vt + jd\)，代入得 \(x' = \gamma(x - vt) = \gamma j d\)，與時間無關，間距 \(\gamma d\)。順帶得到</p>
+        <div class="math">\[ N'_{AB} = \frac{L_0/\gamma}{\gamma L_0/N_0} = \frac{N_0}{\gamma^2} = \left(1-\frac{v^2}{c^2}\right)N_0 . \]</div>
+      </div>
+
+      <div class="part">
+        <div class="part-head"><h3>(c) \(N'_{BC} = N_0\)</h3><span class="pill ok">正確</span></div>
+        <p>\(\overline{BC}\) 垂直於運動方向，長度不變：\(L'_{BC} = L_0\)。光有長度還不夠，還要確認數的是同一組粒子。BC 上每一點都在 \(x = 0\)，由 \(t' = \gamma(t - vx/c^2)\)，在 \(x=0\) 上同一個 \(t'\) 就對應同一個 \(t\)。S′ 在某一刻看到的 BC，正是實驗室在某一刻看到的 BC，包含完全相同的粒子：</p>
+        <div class="math">\[ N'_{BC} = N_{BC} = N_0 . \]</div>
+        <p>這些粒子在 S′ 中的速度是 \((-v,\,-v/\gamma)\)，但它們同時位於同一條 \(x'\) 線上，\(y\) 方向的間距仍是 \(L_0/N_0\)。DA 位於 \(x = L_0\)，同理 \(N'_{DA} = N_0\)。</p>
+      </div>
+
+      <div class="part">
+        <div class="part-head"><h3>(d) \(N'_{CD} = (1 + v^2/c^2)\,N_0\)</h3><span class="pill ok">正確</span></div>
+        <p>CD 上的粒子在實驗室速度為 \(-v\)。由相對論速度加法，它們在 S′ 中的速度與勞侖茲因子為</p>
+        <div class="math">\[ u' = \frac{-v - v}{1 + v^2/c^2} = -\frac{2v}{1+\beta^2}, \qquad \gamma_{u'} = \frac{1}{\sqrt{1 - u'^2/c^2}} = \frac{1+\beta^2}{1-\beta^2} = \gamma^2\,(1+\beta^2) . \]</div>
+        <p>它們的固有間距同樣是 \(\gamma d\)（在實驗室中以 \(v\) 運動才收縮成 \(d\)）。在 S′ 中以 \(u'\) 運動，間距收縮為 \(\gamma d/\gamma_{u'} = d/[\gamma(1+\beta^2)]\)。又 \(L'_{CD} = L_0/\gamma\)，所以</p>
+        <div class="math">\[ N'_{CD} = \frac{L_0/\gamma}{d/[\gamma(1+\beta^2)]} = (1+\beta^2)\,N_0 = \left(1 + \frac{v^2}{c^2}\right)N_0 . \]</div>
+      </div>
+
+      <div class="part boxed">
+        <h3>驗算：粒子數守恆</h3>
+        <div class="math">\[ N'_{AB} + N'_{BC} + N'_{CD} + N'_{DA} = (1-\beta^2)N_0 + N_0 + (1+\beta^2)N_0 + N_0 = 4N_0 . \]</div>
+        <p>每顆粒子的世界線恰好穿過 \(t' =\) 常數 的同時面一次，總數必須是 \(4N_0\)。AB 少掉的 \(\beta^2 N_0\) 顆，正好出現在 CD 上。</p>
+      </div>
+
+      <p class="colophon">延伸圖表：<a href="plots.html">各邊粒子數與間距隨 β 的變化</a>（由 Jupyter notebook 產生）。<br>模擬採用 \(c = 1\)、\(L_0 = 1\)，原點取在 B；原點位置不影響任何計數。S′ 中的位置由勞侖茲變換逐顆計算：對每顆粒子解出 \(t'\) 固定時對應的實驗室事件，再變換到 S′。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const L = 1;
+  const ORDER = ['AB', 'BC', 'CD', 'DA'];
+  const MONO = "'IBM Plex Mono', ui-monospace, Menlo, monospace";
+  const SANS = "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const st = {
+    beta: 0.6, N0: 25, rate: 0.35, T: 0,
+    playing: !reduceMotion,
+    acc: { AB: 0, BC: 0, CD: 0, DA: 0 }, accTime: 0
+  };
+  let dirty = true;
+  let last = performance.now();
+
+  const $ = id => document.getElementById(id);
+  const gam = b => 1 / Math.sqrt(1 - b * b);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = (v, n) => { const s = v.toFixed(n); return s.startsWith('-') ? '−' + s.slice(1) : s; };
+  const setText = (el, v) => { const s = String(v); if (el.textContent !== s) el.textContent = s; };
+
+  // ---------- colours from theme tokens ----------
+  const C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    ['surface', 'surface-2', 'ink', 'muted', 'line', 'track', 'accent', 'ab', 'bc', 'cd', 'da']
+      .forEach(k => { C[k] = cs.getPropertyValue('--' + k).trim(); });
+    dirty = true;
+  }
+  const sideCol = k => C[k.toLowerCase()];
+
+  // ---------- physics ----------
+  // arc length s ∈ [0, 4L) along B→A→D→C→B
+  function posAt(s) {
+    if (s < L) return { x: s, y: 0, side: 'AB' };
+    if (s < 2 * L) return { x: L, y: s - L, side: 'DA' };
+    if (s < 3 * L) return { x: 3 * L - s, y: L, side: 'CD' };
+    return { x: 0, y: 4 * L - s, side: 'BC' };
+  }
+  function sAt(k, t) {
+    const P = 4 * L, d = L / st.N0;
+    let s = ((k + 0.5) * d + st.beta * t) % P;
+    if (s < 0) s += P;
+    return s;
+  }
+  const zero = () => ({ AB: 0, BC: 0, CD: 0, DA: 0 });
+
+  // lab snapshot at lab time T
+  function labSnap() {
+    const n = 4 * st.N0, pts = new Array(n), cnt = zero();
+    for (let k = 0; k < n; k++) {
+      const p = posAt(sAt(k, st.T));
+      pts[k] = p; cnt[p.side]++;
+    }
+    return { pts, cnt };
+  }
+
+  // S′ snapshot at t′ = γT. For each particle solve γ(t − βx(t)) = t′, i.e. t = T + βx(t);
+  // t − βx(t) is strictly increasing, and the root lies in [T, T + βL].
+  function primeSnap() {
+    const b = st.beta, G = gam(b), T = st.T, n = 4 * st.N0;
+    const pts = new Array(n), cnt = zero();
+    for (let k = 0; k < n; k++) {
+      let lo = T, hi = T + b * L;
+      for (let i = 0; i < 44; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (mid - b * posAt(sAt(k, mid)).x - T < 0) lo = mid; else hi = mid;
+      }
+      const t = 0.5 * (lo + hi);
+      const p = posAt(sAt(k, t));
+      const xp = G * (p.x - b * t);          // x′ = γ(x − vt)
+      pts[k] = { x: xp + b * G * T, y: p.y, side: p.side };   // camera rides with the track
+      cnt[p.side]++;
+    }
+    return { pts, cnt };
+  }
+
+  // ---------- canvas helpers ----------
+  function fit(cv) {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, W: r.width, H: r.height };
+  }
+  function arrow(ctx, x0, y0, x1, y1, head) {
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - head * Math.cos(a - 0.45), y1 - head * Math.sin(a - 0.45));
+    ctx.lineTo(x1 - head * Math.cos(a + 0.45), y1 - head * Math.sin(a + 0.45));
+    ctx.closePath(); ctx.fill();
+  }
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+
+  // ---------- frame snapshots ----------
+  const VMIN = -0.36, VMAX = 1.36;
+  function drawFrame(cv, snap, primed) {
+    const { ctx, W, H } = fit(cv);
+    const s = Math.min(W, H) / (VMAX - VMIN);
+    const P = (x, y) => [(x - VMIN) * s, (VMAX - y) * s];
+    const b = st.beta, G = gam(b);
+    const w = primed ? L / G : L;
+
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, W, H);
+
+    if (primed) {
+      // grid lines fixed in S′ (they drift right as the camera follows the track)
+      const off = b * G * st.T, gs = 0.2;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+      for (let X = off - Math.ceil((off - VMIN) / gs) * gs; X <= VMAX; X += gs) {
+        const px = P(X, 0)[0];
+        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // uncontracted outline for comparison
+      ctx.save();
+      ctx.globalAlpha = 0.55; ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([6, 5]);
+      const [gx0, gy0] = P(0, L), [gx1, gy1] = P(L, 0);
+      ctx.strokeRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
+      ctx.restore();
+    }
+
+    // track: coloured bands + outline
+    const seg = { AB: [[0, 0], [w, 0]], DA: [[w, 0], [w, L]], CD: [[w, L], [0, L]], BC: [[0, L], [0, 0]] };
+    ctx.lineCap = 'round';
+    for (const k of ORDER) {
+      const p0 = P(...seg[k][0]), p1 = P(...seg[k][1]);
+      ctx.save();
+      ctx.globalAlpha = 0.18; ctx.strokeStyle = sideCol(k); ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = C.track; ctx.lineWidth = 1.5;
+    { const [ax, ay] = P(0, L), [bx, by] = P(w, 0); ctx.strokeRect(ax, ay, bx - ax, by - ay); }
+
+    // corner labels
+    ctx.fillStyle = C.ink; ctx.font = `700 14px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [t, x, y, sx, sy] of [['A', w, 0, 1, -1], ['B', 0, 0, -1, -1], ['C', 0, L, -1, 1], ['D', w, L, 1, 1]]) {
+      const [px, py] = P(x + sx * 0.075, y + sy * 0.075);
+      ctx.fillText(t, px, py);
+    }
+
+    // flow direction (lab only: relative to the resting track)
+    if (!primed) {
+      ctx.lineWidth = 1.6;
+      for (const [k, x, y, dx, dy] of [['AB', w / 2, -0.1, 1, 0], ['DA', w + 0.1, L / 2, 0, 1], ['CD', w / 2, L + 0.1, -1, 0], ['BC', -0.1, L / 2, 0, -1]]) {
+        ctx.strokeStyle = ctx.fillStyle = sideCol(k);
+        const a = P(x - dx * 0.07, y - dy * 0.07), c = P(x + dx * 0.07, y + dy * 0.07);
+        arrow(ctx, a[0], a[1], c[0], c[1], 6);
+      }
+    }
+
+    // particles
+    const r = clamp(0.3 * (L / st.N0) * s, 2.2, 5.5);
+    ctx.lineWidth = 1; ctx.strokeStyle = C.surface;
+    for (const p of snap.pts) {
+      const [px, py] = P(p.x, p.y);
+      ctx.fillStyle = sideCol(p.side);
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // counts beside each side
+    ctx.font = `600 12px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const nm = primed ? 'N′' : 'N';
+    for (const [k, x, y, rot] of [['AB', w / 2, -0.22, 0], ['CD', w / 2, L + 0.22, 0], ['BC', -0.22, L / 2, -Math.PI / 2], ['DA', w + 0.22, L / 2, Math.PI / 2]]) {
+      const [px, py] = P(x, y);
+      const label = `${k}  ${nm} = ${snap.cnt[k]}`, lw = ctx.measureText(label).width;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(rot);
+      ctx.fillStyle = C.surface; ctx.fillRect(-lw / 2 - 4, -9, lw + 8, 18);
+      ctx.fillStyle = sideCol(k);
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+    }
+
+    // axis glyph
+    ctx.strokeStyle = ctx.fillStyle = C.muted; ctx.lineWidth = 1.2;
+    const o = P(-0.3, -0.3);
+    arrow(ctx, o[0], o[1], o[0] + 32, o[1], 5);
+    arrow(ctx, o[0], o[1], o[0], o[1] - 32, 5);
+    ctx.font = `italic 13px "Times New Roman", serif`;
+    ctx.textAlign = 'left'; ctx.fillText(primed ? 'x′' : 'x', o[0] + 36, o[1]);
+    ctx.textAlign = 'center'; ctx.fillText(primed ? 'y′' : 'y', o[0], o[1] - 40);
+  }
+
+  // ---------- spacetime diagrams ----------
+  function drawST(cv, edge) {
+    const { ctx, W, H } = fit(cv);
+    const b = st.beta, T = st.T, d = L / st.N0, sg = edge === 'AB' ? 1 : -1;
+    const X0 = -0.26, X1 = 1.14, C0 = T - 0.22, C1 = T + 1.18;
+    const s = Math.min(W / (X1 - X0), H / (C1 - C0));
+    const P = (x, ct) => [(x - X0) * s, (C1 - ct) * s];
+    const inEdge = x => (sg > 0 ? (x >= 0 && x < L) : (x > 0 && x <= L));
+
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, W, H);
+    const xa = P(0, 0)[0], xb = P(L, 0)[0];
+    ctx.fillStyle = C['surface-2']; ctx.fillRect(xa, 0, xb - xa, H);
+
+    // ct grid
+    ctx.font = `11px ${MONO}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+    for (let ct = Math.ceil(C0 / 0.5) * 0.5; ct <= C1; ct += 0.5) {
+      const py = P(0, ct)[1];
+      ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(xa - 4, py); ctx.lineTo(W, py); ctx.stroke();
+      if (py > 20 && py < H - 14) { ctx.fillStyle = C.muted; ctx.fillText(fmt(ct, 1), xa - 7, py); }
+    }
+
+    // particle worldlines x = sg·β·t + (j+½)d, clipped to 0 ≤ x ≤ L
+    const ta = C0, tb = C1;
+    const cLo = -Math.max(sg * b * ta, sg * b * tb), cHi = L - Math.min(sg * b * ta, sg * b * tb);
+    ctx.save();
+    ctx.strokeStyle = sideCol(edge); ctx.lineWidth = 1.3; ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    for (let j = Math.floor(cLo / d - 0.5) - 1; j <= Math.ceil(cHi / d) + 1; j++) {
+      const c = (j + 0.5) * d, xA = sg * b * ta + c, xB = sg * b * tb + c, dx = xB - xA;
+      let u0 = 0, u1 = 1;
+      if (Math.abs(dx) < 1e-12) { if (xA < 0 || xA > L) continue; }
+      else {
+        let ua = -xA / dx, ub = (L - xA) / dx;
+        if (ua > ub) [ua, ub] = [ub, ua];
+        u0 = Math.max(0, ua); u1 = Math.min(1, ub);
+        if (u0 >= u1) continue;
+      }
+      const p0 = P(xA + u0 * dx, ta + u0 * (tb - ta)), p1 = P(xA + u1 * dx, ta + u1 * (tb - ta));
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // track ends
+    ctx.strokeStyle = C.track; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xa, 0); ctx.lineTo(xa, H); ctx.moveTo(xb, 0); ctx.lineTo(xb, H); ctx.stroke();
+
+    // lab simultaneity t = T
+    const yT = P(0, T)[1];
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(xa - 14, yT); ctx.lineTo(W, yT); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // S′ simultaneity t′ = γT  ⇔  ct = cT + βx
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2;
+    const q0 = P(X0, T + b * X0), q1 = P(X1, T + b * X1);
+    ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
+
+    // intersections with the lab line
+    let nLab = 0;
+    ctx.fillStyle = C.surface; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2;
+    {
+      const lo = -sg * b * T, hi = L - sg * b * T;
+      for (let j = Math.floor(lo / d - 0.5) - 1; j <= Math.ceil(hi / d) + 1; j++) {
+        const x = (j + 0.5) * d + sg * b * T;
+        if (!inEdge(x)) continue;
+        nLab++;
+        const [px, py] = P(x, T);
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    // intersections with the S′ line: x(1 − sg·β²) = sg·β·T + (j+½)d
+    let nP = 0;
+    const kk = 1 - sg * b * b;
+    ctx.fillStyle = C.accent; ctx.strokeStyle = C.surface; ctx.lineWidth = 1;
+    {
+      const lo = -sg * b * T, hi = L * kk - sg * b * T;
+      for (let j = Math.floor(lo / d - 0.5) - 1; j <= Math.ceil(hi / d) + 1; j++) {
+        const x = (sg * b * T + (j + 0.5) * d) / kk;
+        if (!inEdge(x)) continue;
+        nP++;
+        const [px, py] = P(x, T + b * x);
+        ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // line labels
+    ctx.font = `500 11.5px ${SANS}`; ctx.textAlign = 'right';
+    ctx.fillStyle = C.accent; ctx.textBaseline = 'bottom';
+    { const lx = X1 - 0.03, lp = P(lx, T + b * lx); ctx.fillText('S′ 同時面', lp[0], lp[1] - 6); }
+    ctx.fillStyle = C.muted; ctx.textBaseline = 'top';
+    ctx.fillText('實驗室同時面', W - 6, yT + 6);
+
+    // end labels
+    const [eL, eR] = sg > 0 ? ['B', 'A'] : ['C', 'D'];
+    ctx.font = `700 13px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [t, x] of [[eL, xa], [eR, xb]]) {
+      ctx.fillStyle = C.surface; rrect(ctx, x - 10, H - 26, 20, 20, 4); ctx.fill();
+      ctx.fillStyle = C.ink; ctx.fillText(t, x, H - 16);
+    }
+
+    // axis names
+    ctx.fillStyle = C.muted; ctx.font = `italic 13px "Times New Roman", serif`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('ct', 8, 6);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('x', W - 6, H - 6);
+
+    // count box
+    ctx.font = `600 12.5px ${SANS}`;
+    const l1 = `S′ 斜線穿過 ${nP} 顆`, l2 = `實驗室水平線穿過 ${nLab} 顆`;
+    const tw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width);
+    const bx = xa + 8, by = 8;
+    ctx.save(); ctx.globalAlpha = 0.93; ctx.fillStyle = C.surface; rrect(ctx, bx, by, tw + 18, 46, 6); ctx.fill(); ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillStyle = C.accent; ctx.fillText(l1, bx + 9, by + 6);
+    ctx.fillStyle = C.muted; ctx.fillText(l2, bx + 9, by + 25);
+
+    cv.dataset.countPrime = nP;
+    cv.dataset.countLab = nLab;
+  }
+
+  // ---------- table + cards ----------
+  const cell = {};
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const o = {}; tr.querySelectorAll('td[data-k]').forEach(td => { o[td.dataset.k] = td; });
+    cell[tr.dataset.side] = o;
+  });
+
+  function resetAvg() {
+    st.acc = zero(); st.accTime = 0;
+  }
+
+  function updateStatic() {
+    const b = st.beta, G = gam(b), N = st.N0, b2 = b * b;
+    setText($('betaOut'), `β = ${b.toFixed(2)} · γ = ${G.toFixed(3)}`);
+    setText($('n0Out'), N);
+    setText($('ansNote'), `數值依模擬目前的 β = ${b.toFixed(2)}、N₀ = ${N}`);
+
+    const th = { AB: N * (1 - b2), BC: N, CD: N * (1 + b2), DA: N };
+    const vel = {
+      AB: '(0, 0)',
+      BC: `(${fmt(-b, 2)}, ${fmt(-b / G, 2)})`,
+      CD: `(${fmt(-2 * b / (1 + b2), 3)}, 0)`,
+      DA: `(${fmt(-b, 2)}, +${(b / G).toFixed(2)})`
+    };
+    const len = { AB: 1 / G, BC: 1, CD: 1 / G, DA: 1 };
+    const sp = { AB: G, BC: 1, CD: 1 / (G * (1 + b2)), DA: 1 };
+    for (const k of ORDER) {
+      setText(cell[k].th, fmt(th[k], 2));
+      setText(cell[k].vel, vel[k]);
+      setText(cell[k].len, fmt(len[k], 3));
+      setText(cell[k].sp, fmt(sp[k], 3));
+    }
+    setText(cell.SUM.th, fmt(4 * N, 2));
+
+    $('liveA').innerHTML = `目前 <i>L</i>′<sub>AB</sub> = ${fmt(1 / G, 3)} <i>L</i><sub>0</sub>`;
+    $('liveB').innerHTML = `目前 <i>L</i>′<sub>AB</sub>/<i>N</i>′<sub>AB</sub> = ${fmt(G, 3)} <i>L</i><sub>0</sub>/<i>N</i><sub>0</sub>`;
+    $('liveC').innerHTML = `目前 <i>N</i>′<sub>BC</sub> = ${N} = <i>N</i><sub>0</sub>`;
+    $('liveD').innerHTML = `目前 <i>N</i>′<sub>CD</sub> = ${fmt(1 + b2, 3)} <i>N</i><sub>0</sub> = ${fmt(N * (1 + b2), 2)}`;
+
+    document.querySelectorAll('#presets .chip-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', Math.abs(+btn.dataset.beta - b) < 1e-9 ? 'true' : 'false');
+    });
+    resetAvg();
+    dirty = true;
+  }
+
+  function render(dT) {
+    const lab = labSnap(), pr = primeSnap();
+    drawFrame($('cvLab'), lab, false);
+    drawFrame($('cvPrime'), pr, true);
+    drawST($('cvAB'), 'AB');
+    drawST($('cvCD'), 'CD');
+
+    if (dT > 0) {
+      for (const k of ORDER) st.acc[k] += pr.cnt[k] * dT;
+      st.accTime += dT;
+    }
+    let sLab = 0, sP = 0, sAvg = 0;
+    for (const k of ORDER) {
+      const avg = st.accTime > 0 ? st.acc[k] / st.accTime : pr.cnt[k];
+      setText(cell[k].lab, lab.cnt[k]);
+      setText(cell[k].inst, pr.cnt[k]);
+      setText(cell[k].avg, fmt(avg, 2));
+      sLab += lab.cnt[k]; sP += pr.cnt[k]; sAvg += avg;
+    }
+    setText(cell.SUM.lab, sLab);
+    setText(cell.SUM.inst, sP);
+    setText(cell.SUM.avg, fmt(sAvg, 2));
+    setText($('tLab'), `t = ${fmt(st.T, 2)} L₀/c`);
+    setText($('tPrime'), `t′ = γt = ${fmt(gam(st.beta) * st.T, 2)} L₀/c`);
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    last = now;
+    let dT = 0;
+    if (st.playing) { dT = st.rate * dt; st.T += dT; dirty = true; }
+    if (dirty) { render(dT); dirty = false; }
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- wiring ----------
+  function setPlaying(on) {
+    st.playing = on;
+    const btn = $('play');
+    btn.textContent = on ? '暫停' : '播放';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  $('beta').addEventListener('input', e => { st.beta = +e.target.value; updateStatic(); });
+  $('n0').addEventListener('input', e => { st.N0 = +e.target.value; updateStatic(); });
+  $('rate').addEventListener('input', e => {
+    st.rate = +e.target.value;
+    setText($('rateOut'), `${st.rate.toFixed(2)} L₀/c 每秒`);
+  });
+  document.querySelectorAll('#presets .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('beta').value = btn.dataset.beta;
+      st.beta = +btn.dataset.beta;
+      updateStatic();
+    });
+  });
+  $('play').addEventListener('click', () => setPlaying(!st.playing));
+  $('reset').addEventListener('click', () => { st.T = 0; resetAvg(); dirty = true; });
+
+  window.addEventListener('resize', () => { dirty = true; });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { dirty = true; }).observe(document.body);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
+
+  // sync controls with any values the browser restored
+  st.beta = +$('beta').value; st.N0 = +$('n0').value; st.rate = +$('rate').value;
+  setText($('rateOut'), `${st.rate.toFixed(2)} L₀/c 每秒`);
+  readColors();
+  updateStatic();
+  setPlaying(st.playing);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
