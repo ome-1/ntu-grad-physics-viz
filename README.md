@@ -1,6 +1,6 @@
 # 台大研究所物理考題視覺化
 
-台大研究所入學考試物理題目的詳解、互動模擬與圖表，以純 HTML 架設在 GitHub Pages 上，不需要任何建置步驟。
+台大研究所入學考試物理題目的互動模擬與圖表，以純 HTML 架設在 GitHub Pages 上，不需要任何建置步驟。網站是輔助理解的視覺化；完整的手寫詳解在蝦皮賣場販售，不放上網站（`manuscripts/` 只留在本機）。
 
 網站：<https://ome-1.github.io/ntu-grad-physics-viz/>
 
@@ -24,7 +24,7 @@
 │   └── 108/                      學年度
 │       ├── index.html
 │       └── q1-square-track/      第 1 題
-│           ├── index.html        詳解與互動模擬
+│           ├── index.html        互動模擬與時空圖
 │           ├── plots.ipynb       畫圖用 notebook
 │           └── plots.html        由 plots.ipynb 轉出
 ├── general-physics/              科目：普通物理（同樣的結構）
@@ -45,6 +45,7 @@
 1. 建立資料夾，例如 `modern-physics/109/q2-hydrogen-atom/`。
 2. 放入頁面：
    - 互動頁面寫成該資料夾的 `index.html`。開頭的導覽路徑可以照 `108/q1-square-track/index.html` 修改。
+   - 題目頁只放模擬、動畫與圖表，不放完整推導。頁尾的蝦皮連結卡片（`<section class="shop">`）也照第 1 題複製。
    - Notebook 放在同一個資料夾，例如 `plots.ipynb`。第一格 Markdown 放回上層的連結，轉出的網頁才有路可以回去。網頁標題取自 notebook metadata 的 `title`（VS Code 或 JupyterLab 的 notebook metadata 編輯器可以設定），沒設定時會顯示檔名。
 3. 有 notebook 的話，轉成 HTML：
    ```bash
@@ -53,15 +54,18 @@
 4. 在 `assets/catalog.js` 加上這一題。第一次出現的學年度或科目，也要加一個節點，並把任一個現有的目錄頁 `index.html` 複製到新資料夾，改掉其中的 `data-root`、`data-path` 和 `<title>`。
 5. Commit 並 push，GitHub Pages 約一分鐘後更新。
 
-## 購買詳解訊息
+## 蝦皮賣場連結
 
-首頁和各層目錄頁在目錄的位置顯示購買詳解的訊息與蝦皮賣場連結。訊息文字、連結都寫在 `assets/notice.js`。
+首頁和各層目錄頁在目錄上方顯示購買詳解的訊息與蝦皮賣場連結，訊息文字、連結寫在 `assets/notice.js`。每個題目頁的頁尾也有一張同樣連到賣場的卡片。
 
-目前 `showCatalog: false`：線上版只顯示訊息，不列出題目連結。這只是不顯示連結，題目頁本身沒有上鎖，知道網址就能直接開啟；repo 公開時，所有檔案在 GitHub 上也都看得到。
-
-- 想公開目錄：把 `showCatalog` 改成 `true`，目錄會出現在訊息下方。
-- 本機預覽（`localhost`）時目錄一律會顯示，方便檢查新加的題目，不需要改設定。
+- `showCatalog: true`（目前）：目錄公開，顯示在訊息下方。
+- `showCatalog: false`：線上版只顯示訊息、不列出題目連結；本機預覽（`localhost`）時仍會顯示目錄。
 - 新增目錄頁時，記得保留 `notice.js` 那一行 `<script>`。
+- 換賣場網址時，`assets/notice.js` 和各題目頁都要改。可以先列出所有用到的地方：
+
+  ```bash
+  grep -rl --exclude-dir=.venv --exclude-dir=manuscripts 'shopee.tw' .
+  ```
 
 ## Notebook 環境
 

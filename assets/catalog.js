@@ -27,7 +27,7 @@ window.CATALOG = [
             title: '方形軌道上的粒子計數',
             topic: '狹義相對論 · 長度收縮與同時性的相對性',
             items: [
-              { type: 'interactive', label: '詳解與互動模擬', href: 'modern-physics/108/q1-square-track/index.html' },
+              { type: 'interactive', label: '互動模擬與時空圖', href: 'modern-physics/108/q1-square-track/index.html' },
               { type: 'notebook', label: '各邊粒子數隨 β 的變化', href: 'modern-physics/108/q1-square-track/plots.html' }
             ]
           }

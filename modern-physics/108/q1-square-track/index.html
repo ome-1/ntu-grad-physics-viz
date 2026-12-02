@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>方形軌道的相對論計數</title>
-<meta name="description" content="台大近代物理 108 學年度第 1 題：方形軌道上 4N₀ 顆粒子在移動系 S′ 中各邊的計數，附詳解、可調速度的模擬與時空圖。">
+<meta name="description" content="台大近代物理 108 學年度第 1 題：方形軌道上 4N₀ 顆粒子在移動系 S′ 中各邊的計數，附可調速度的模擬與時空圖。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
@@ -17,7 +17,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
 <style>
-  /* Layout: one centered column. Answer cards → live simulation (controls, twin frame canvases, count table) → spacetime diagrams → worked solution. */
+  /* Layout: one centered column. Live simulation (controls, twin frame canvases, count table) → spacetime diagrams → shop card for the handwritten solution → colophon. */
   :root {
     --bg: #f1f3f6;
     --surface: #ffffff;
@@ -126,30 +126,6 @@
   .sec-head .note { color: var(--muted); font-size: 0.88rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .intro { max-width: 70ch; color: var(--muted); }
 
-  /* Answer cards */
-  .answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 980px) { .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .answers { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 16px 18px;
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    gap: 10px;
-    min-width: 0;
-  }
-  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .tag { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
-  .pill { font-size: 0.82rem; font-weight: 700; padding: 1px 11px; border-radius: 999px; letter-spacing: 0.06em; }
-  .pill.ok { color: var(--ok); background: var(--ok-bg); }
-  .pill.no { color: var(--no); background: var(--no-bg); }
-  .stmt { font-size: 1.05rem; min-height: 3em; display: flex; align-items: center; overflow-x: auto; }
-  .why { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
-  .live { font-family: var(--font-mono); font-size: 0.8rem; border-top: 1px dashed var(--line); padding-top: 8px; font-variant-numeric: tabular-nums; }
-  .live i { font-family: "Times New Roman", serif; font-size: 1.05em; }
-
   /* Simulation */
   .sim {
     background: var(--surface);
@@ -239,22 +215,28 @@
   .st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; max-width: 960px; }
   @media (max-width: 720px) { .st { grid-template-columns: 1fr; } }
 
-  /* Solution */
-  .solution { display: grid; gap: 30px; max-width: 780px; }
-  .part { display: grid; gap: 10px; min-width: 0; }
-  .part-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .solution p, .solution li { max-width: 70ch; }
-  .solution ul { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
-  .math { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
-  .boxed {
+  mjx-container[display="true"] { margin: 0.5em 0 !important; }
+  .shop {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 16px 18px;
-    display: grid;
-    gap: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
   }
-  mjx-container[display="true"] { margin: 0.5em 0 !important; }
+  .shop p { margin: 0; flex: 1 1 18em; }
+  .shop a {
+    font-weight: 500;
+    padding: 7px 18px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .shop a:hover { filter: brightness(1.08); }
   .colophon { font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -274,41 +256,8 @@
     </nav>
     <div class="eyebrow">狹義相對論 · 長度收縮與同時性的相對性</div>
     <h1>方形軌道上的 4N<sub>0</sub> 顆粒子</h1>
-    <p class="lede">邊長 \(L_0\) 的方形軌道 ABCD 靜置於實驗室，\(4N_0\) 顆粒子以等速 \(v\) 均勻繞行；S′ 系以速度 \(v\) 沿 \(+x\) 方向運動。先看四個敘述的判斷，再用可調速度的模擬實際數出 S′ 中每一邊的粒子數。</p>
+    <p class="lede">邊長 \(L_0\) 的方形軌道 ABCD 靜置於實驗室，\(4N_0\) 顆粒子以等速 \(v\) 均勻繞行；S′ 系以速度 \(v\) 沿 \(+x\) 方向運動。用可調速度的模擬，實際數出 S′ 中每一邊的粒子數，再用時空圖看數目為什麼會變。</p>
   </header>
-
-  <section aria-labelledby="ans-h">
-    <div class="sec-head">
-      <h2 id="ans-h">答案一覽</h2>
-      <span class="note" id="ansNote">數值依模擬目前的 β = 0.60、N₀ = 25</span>
-    </div>
-    <div class="answers">
-      <article class="card">
-        <div class="card-top"><span class="tag">(a)</span><span class="pill ok">正確</span></div>
-        <div class="stmt">\(L'_{AB} < L_0\)</div>
-        <p class="why">AB 平行於 S′ 的運動方向，軌道靜止長度為 \(L_0\)，所以 \(L'_{AB} = L_0/\gamma\)。</p>
-        <div class="live" id="liveA"></div>
-      </article>
-      <article class="card">
-        <div class="card-top"><span class="tag">(b)</span><span class="pill no">錯誤</span></div>
-        <div class="stmt">\(\dfrac{L'_{AB}}{N'_{AB}} < \dfrac{L_0}{N_0}\)</div>
-        <p class="why">AB 上的粒子與 S′ 同速，在 S′ 中靜止，間距是固有間距 \(\gamma L_0/N_0\)，反而比 \(L_0/N_0\) 大。</p>
-        <div class="live" id="liveB"></div>
-      </article>
-      <article class="card">
-        <div class="card-top"><span class="tag">(c)</span><span class="pill ok">正確</span></div>
-        <div class="stmt">\(N'_{BC} = N_0\)</div>
-        <p class="why">BC 上各點的 \(x\) 相同，S′ 的同一時刻就是實驗室的同一時刻，數到的是同一組粒子。</p>
-        <div class="live" id="liveC"></div>
-      </article>
-      <article class="card">
-        <div class="card-top"><span class="tag">(d)</span><span class="pill ok">正確</span></div>
-        <div class="stmt">\(N'_{CD} = \left(1+\dfrac{v^2}{c^2}\right)N_0\)</div>
-        <p class="why">CD 上的粒子在 S′ 中速率為 \(2v/(1+\beta^2)\)，間距收縮為 \(L_0/[\gamma(1+\beta^2)N_0]\)。</p>
-        <div class="live" id="liveD"></div>
-      </article>
-    </div>
-  </section>
 
   <section aria-labelledby="sim-h">
     <div class="sec-head">
@@ -411,68 +360,12 @@
     </div>
   </section>
 
-  <section aria-labelledby="sol-h">
-    <div class="sec-head"><h2 id="sol-h">詳解</h2></div>
-    <div class="solution">
-
-      <div class="part">
-        <h3>設定</h3>
-        <p>取 B 為原點，\(\overline{BA}\) 沿 \(+x\)、\(\overline{BC}\) 沿 \(+y\)（與題圖的座標軸一致）。依題圖箭頭，粒子沿 B→A→D→C→B 繞行，所以在實驗室中：</p>
-        <ul>
-          <li>AB 上：速度 \(+v\,\hat x\)，與 S′ 相同</li>
-          <li>DA 上：速度 \(+v\,\hat y\)</li>
-          <li>CD 上：速度 \(-v\,\hat x\)，與 S′ 相反</li>
-          <li>CB 上：速度 \(-v\,\hat y\)</li>
-        </ul>
-        <p>每邊 \(N_0\) 顆，實驗室中相鄰粒子間距 \(d = L_0/N_0\)。以下記 \(\beta = v/c\)。</p>
-      </div>
-
-      <div class="part boxed">
-        <h3>關鍵：「一段軌道上有幾顆」要在同一時刻數</h3>
-        <p>S′ 的同一時刻 \(t'\)，在實驗室中對應
-        </p>
-        <div class="math">\[ t = \frac{t'}{\gamma} + \frac{v}{c^2}\,x , \]</div>
-        <p>位置 \(x\) 越大，對應的實驗室時刻越晚。各邊的粒子數之所以不同，原因就是同時性的相對性；粒子本身沒有增減。</p>
-      </div>
-
-      <div class="part">
-        <div class="part-head"><h3>(a) \(L'_{AB} < L_0\)</h3><span class="pill ok">正確</span></div>
-        <p>軌道在實驗室靜止，\(\overline{AB}\) 的固有長度為 \(L_0\)。\(\overline{AB}\) 平行於相對運動方向，S′ 量到收縮後的長度：</p>
-        <div class="math">\[ L'_{AB} = \frac{L_0}{\gamma} = L_0\sqrt{1-\frac{v^2}{c^2}} < L_0 . \]</div>
-      </div>
-
-      <div class="part">
-        <div class="part-head"><h3>(b) \(L'_{AB}/N'_{AB} < L_0/N_0\)</h3><span class="pill no">錯誤</span></div>
-        <p>AB 上的粒子速度為 \(+v\)，與 S′ 相同，因此在 S′ 中靜止，S′ 量到的間距就是它們的固有間距。實驗室裡看到的 \(d = L_0/N_0\) 是運動中收縮後的間距，所以固有間距為 \(\gamma d\)：</p>
-        <div class="math">\[ \frac{L'_{AB}}{N'_{AB}} = \gamma\,\frac{L_0}{N_0} > \frac{L_0}{N_0} . \]</div>
-        <p>用勞侖茲變換驗證：AB 上第 \(j\) 顆粒子為 \(x = vt + jd\)，代入得 \(x' = \gamma(x - vt) = \gamma j d\)，與時間無關，間距 \(\gamma d\)。順帶得到</p>
-        <div class="math">\[ N'_{AB} = \frac{L_0/\gamma}{\gamma L_0/N_0} = \frac{N_0}{\gamma^2} = \left(1-\frac{v^2}{c^2}\right)N_0 . \]</div>
-      </div>
-
-      <div class="part">
-        <div class="part-head"><h3>(c) \(N'_{BC} = N_0\)</h3><span class="pill ok">正確</span></div>
-        <p>\(\overline{BC}\) 垂直於運動方向，長度不變：\(L'_{BC} = L_0\)。光有長度還不夠，還要確認數的是同一組粒子。BC 上每一點都在 \(x = 0\)，由 \(t' = \gamma(t - vx/c^2)\)，在 \(x=0\) 上同一個 \(t'\) 就對應同一個 \(t\)。S′ 在某一刻看到的 BC，正是實驗室在某一刻看到的 BC，包含完全相同的粒子：</p>
-        <div class="math">\[ N'_{BC} = N_{BC} = N_0 . \]</div>
-        <p>這些粒子在 S′ 中的速度是 \((-v,\,-v/\gamma)\)，但它們同時位於同一條 \(x'\) 線上，\(y\) 方向的間距仍是 \(L_0/N_0\)。DA 位於 \(x = L_0\)，同理 \(N'_{DA} = N_0\)。</p>
-      </div>
-
-      <div class="part">
-        <div class="part-head"><h3>(d) \(N'_{CD} = (1 + v^2/c^2)\,N_0\)</h3><span class="pill ok">正確</span></div>
-        <p>CD 上的粒子在實驗室速度為 \(-v\)。由相對論速度加法，它們在 S′ 中的速度與勞侖茲因子為</p>
-        <div class="math">\[ u' = \frac{-v - v}{1 + v^2/c^2} = -\frac{2v}{1+\beta^2}, \qquad \gamma_{u'} = \frac{1}{\sqrt{1 - u'^2/c^2}} = \frac{1+\beta^2}{1-\beta^2} = \gamma^2\,(1+\beta^2) . \]</div>
-        <p>它們的固有間距同樣是 \(\gamma d\)（在實驗室中以 \(v\) 運動才收縮成 \(d\)）。在 S′ 中以 \(u'\) 運動，間距收縮為 \(\gamma d/\gamma_{u'} = d/[\gamma(1+\beta^2)]\)。又 \(L'_{CD} = L_0/\gamma\)，所以</p>
-        <div class="math">\[ N'_{CD} = \frac{L_0/\gamma}{d/[\gamma(1+\beta^2)]} = (1+\beta^2)\,N_0 = \left(1 + \frac{v^2}{c^2}\right)N_0 . \]</div>
-      </div>
-
-      <div class="part boxed">
-        <h3>驗算：粒子數守恆</h3>
-        <div class="math">\[ N'_{AB} + N'_{BC} + N'_{CD} + N'_{DA} = (1-\beta^2)N_0 + N_0 + (1+\beta^2)N_0 + N_0 = 4N_0 . \]</div>
-        <p>每顆粒子的世界線恰好穿過 \(t' =\) 常數 的同時面一次，總數必須是 \(4N_0\)。AB 少掉的 \(\beta^2 N_0\) 顆，正好出現在 CD 上。</p>
-      </div>
-
-      <p class="colophon">延伸圖表：<a href="plots.html">各邊粒子數與間距隨 β 的變化</a>（由 Jupyter notebook 產生）。<br>模擬採用 \(c = 1\)、\(L_0 = 1\)，原點取在 B；原點位置不影響任何計數。S′ 中的位置由勞侖茲變換逐顆計算：對每顆粒子解出 \(t'\) 固定時對應的實驗室事件，再變換到 S′。</p>
-    </div>
+  <section class="shop" aria-label="手寫詳解">
+    <p>完整推導（含 (a)–(d) 每個敘述的判斷與計算）收錄在手寫詳解中。如有購買詳解需求，歡迎請至蝦皮賣場詢問細節。</p>
+    <a href="https://shopee.tw/ncuelenxbeta?categoryId=100643&entryPoint=ShopByPDP&itemId=8626360981" target="_blank" rel="noopener">前往蝦皮賣場</a>
   </section>
+
+  <p class="colophon">延伸圖表：<a href="plots.html">各邊粒子數與間距隨 β 的變化</a>（由 Jupyter notebook 產生）。<br>模擬採用 \(c = 1\)、\(L_0 = 1\)，原點取在 B；原點位置不影響任何計數。S′ 中的位置由勞侖茲變換逐顆計算：對每顆粒子解出 \(t'\) 固定時對應的實驗室事件，再變換到 S′。</p>
 </div>
 
 <script>
@@ -803,7 +696,6 @@
     const b = st.beta, G = gam(b), N = st.N0, b2 = b * b;
     setText($('betaOut'), `β = ${b.toFixed(2)} · γ = ${G.toFixed(3)}`);
     setText($('n0Out'), N);
-    setText($('ansNote'), `數值依模擬目前的 β = ${b.toFixed(2)}、N₀ = ${N}`);
 
     const th = { AB: N * (1 - b2), BC: N, CD: N * (1 + b2), DA: N };
     const vel = {
@@ -821,11 +713,6 @@
       setText(cell[k].sp, fmt(sp[k], 3));
     }
     setText(cell.SUM.th, fmt(4 * N, 2));
-
-    $('liveA').innerHTML = `目前 <i>L</i>′<sub>AB</sub> = ${fmt(1 / G, 3)} <i>L</i><sub>0</sub>`;
-    $('liveB').innerHTML = `目前 <i>L</i>′<sub>AB</sub>/<i>N</i>′<sub>AB</sub> = ${fmt(G, 3)} <i>L</i><sub>0</sub>/<i>N</i><sub>0</sub>`;
-    $('liveC').innerHTML = `目前 <i>N</i>′<sub>BC</sub> = ${N} = <i>N</i><sub>0</sub>`;
-    $('liveD').innerHTML = `目前 <i>N</i>′<sub>CD</sub> = ${fmt(1 + b2, 3)} <i>N</i><sub>0</sub> = ${fmt(N * (1 + b2), 2)}`;
 
     document.querySelectorAll('#presets .chip-btn').forEach(btn => {
       btn.setAttribute('aria-pressed', Math.abs(+btn.dataset.beta - b) < 1e-9 ? 'true' : 'false');

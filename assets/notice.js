@@ -6,5 +6,5 @@ window.NOTICE = {
   message: '如有購買詳解需求，歡迎請至蝦皮賣場詢問細節。',
   linkLabel: '前往蝦皮賣場',
   linkHref: 'https://shopee.tw/ncuelenxbeta?categoryId=100643&entryPoint=ShopByPDP&itemId=8626360981',
-  showCatalog: false,
+  showCatalog: true,
 };
