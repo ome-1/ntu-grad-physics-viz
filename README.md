@@ -17,6 +17,7 @@
 ├── assets/
 │   ├── catalog.js                網站目錄（新增題目只改這裡）
 │   ├── nav.js                    依 catalog.js 產生目錄與導覽路徑
+│   ├── notice.js                 首頁的購買詳解訊息與賣場連結
 │   └── site.css                  目錄頁共用樣式
 ├── modern-physics/               科目：近代物理
 │   ├── index.html                這一層的目錄頁
@@ -52,17 +53,15 @@
 4. 在 `assets/catalog.js` 加上這一題。第一次出現的學年度或科目，也要加一個節點，並把任一個現有的目錄頁 `index.html` 複製到新資料夾，改掉其中的 `data-root`、`data-path` 和 `<title>`。
 5. Commit 並 push，GitHub Pages 約一分鐘後更新。
 
-## 密碼
+## 購買詳解訊息
 
-首頁和各層目錄頁要先輸入密碼才會顯示題目連結。設定或更改密碼：
+首頁和各層目錄頁在目錄的位置顯示購買詳解的訊息與蝦皮賣場連結。訊息文字、連結都寫在 `assets/notice.js`。
 
-```bash
-python3 tools/set_password.py
-```
+目前 `showCatalog: false`：線上版只顯示訊息，不列出題目連結。這只是不顯示連結，題目頁本身沒有上鎖，知道網址就能直接開啟；repo 公開時，所有檔案在 GitHub 上也都看得到。
 
-repo 裡只存密碼的雜湊值（`assets/gate.js`），不存密碼本身。這只是初步阻擋：題目頁沒有上鎖，知道網址就能直接開啟；repo 公開時，所有檔案在 GitHub 上也都看得到。
-
-在某台裝置輸入正確密碼後，該裝置會記住解鎖狀態；按目錄最下方的「在這台裝置上鎖」可以清除。新增目錄頁時，記得保留 `gate.js` 那一行 `<script>`。
+- 想公開目錄：把 `showCatalog` 改成 `true`，目錄會出現在訊息下方。
+- 本機預覽（`localhost`）時目錄一律會顯示，方便檢查新加的題目，不需要改設定。
+- 新增目錄頁時，記得保留 `notice.js` 那一行 `<script>`。
 
 ## Notebook 環境
 

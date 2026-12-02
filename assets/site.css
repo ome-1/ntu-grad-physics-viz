@@ -156,56 +156,31 @@ details.node details.node > .node-body { padding: 0 0 8px 20px; }
 
 .foot { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 18px; margin: 0; }
 
-/* Password gate */
-.gate {
+/* Shop notice (shown where the catalogue would be) */
+#catalog { display: grid; gap: 20px; min-width: 0; }
+.notice {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 20px;
-  display: grid;
-  gap: 10px;
-  max-width: 420px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
 }
-.gate label { font-weight: 500; }
-.gate-row { display: flex; gap: 8px; }
-.gate input {
-  flex: 1;
-  min-width: 0;
-  font: inherit;
-  padding: 7px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--ink);
-}
-.gate input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
-.gate-btn {
-  font: inherit;
+.notice p { margin: 0; flex: 1 1 16em; font-size: 1.02rem; }
+.notice-btn {
   font-weight: 500;
   padding: 7px 18px;
   border-radius: 8px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.gate-btn:disabled { opacity: 0.6; cursor: progress; }
-.gate-msg { margin: 0; min-height: 1.5em; font-size: 0.88rem; color: var(--muted); }
-.gate-msg.error { color: var(--danger); }
-.lock {
-  justify-self: start;
-  margin-top: 14px;
-  font: inherit;
-  font-size: 0.82rem;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.lock:hover { color: var(--accent); }
+.notice-btn:hover { filter: brightness(1.08); }
+.local-note { margin: 0 0 -8px; color: var(--muted); font-size: 0.84rem; font-family: var(--font-mono); }
 
 @media (max-width: 560px) {
   .problem { grid-template-columns: 1fr; }
